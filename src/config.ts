@@ -75,6 +75,16 @@ export function getConfig() {
     aiUrl: process.env.AI_URL ?? 'https://llm.lucasrecoaro.com.ar/v1/chat/completions',
     aiToken: process.env.AI_TOKEN,
     aiModel: process.env.AI_MODEL ?? 'default',
+    reportsUrl:
+      process.env.REPORTS_URL ??
+      'http://estadisticas.ao20.com.ar/produccion/reports.php?last=true&dir=reports',
+    reportsViewUrl:
+      process.env.REPORTS_VIEW_URL ?? 'http://estadisticas.ao20.com.ar/produccion/reports.php?dir=reports',
+    reportsUsername: process.env.BASIC_AUTH_ESTADISTICAS_USERNAME,
+    reportsPassword: process.env.BASIC_AUTH_ESTADISTICAS_PASSWORD,
+    reportsChannelId: process.env.DISCORD_REPORTS_CHANNEL_ID ?? '1031483686828384276',
+    reportsIntervalMs: positiveNumber('REPORTS_POLL_INTERVAL_MS', 900_000),
+    reportsTimeoutMs: positiveNumber('REPORTS_REQUEST_TIMEOUT_MS', 15_000),
+    reportsStateFile: process.env.REPORTS_STATE_FILE ?? '.last-report.sha256',
     channels,
   };
-}
