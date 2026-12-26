@@ -46,6 +46,8 @@ export class ReportMonitor {
   private timer?: NodeJS.Timeout;
   private running = false;
   private lastHash?: string;
+  private pendingHash?: string;
+  private sentEmbeds = 0;
 
   constructor(private readonly options: ReportMonitorOptions) {}
 
@@ -66,6 +68,10 @@ export class ReportMonitor {
       const raw = await this.fetchRaw();
       const hash = createHash('sha256').update(raw).digest('hex');
       if (hash === this.lastHash) return;
+      if (hash !== this.pendingHash) {
+        this.pendingHash = hash;
+        this.sentEmbeds = 0;
+      }
       await this.publish(JSON.parse(raw) as ReportData);
       this.lastHash = hash;
       await writeFile(this.options.stateFile, hash, 'utf8');
@@ -137,8 +143,9 @@ export class ReportMonitor {
     }
 
     // Uno por mensaje: varios embeds juntos pueden superar el límite de 6000 caracteres por mensaje.
-    for (const embed of embeds) {
+    for (const embed of embeds.slice(this.sentEmbeds)) {
       await channel.send({ embeds: [embed] });
+      this.sentEmbeds++;
     }
   }
 }

@@ -88,3 +88,4 @@ export function getConfig() {
     reportsStateFile: process.env.REPORTS_STATE_FILE ?? '.last-report.sha256',
     channels,
   };
+}
